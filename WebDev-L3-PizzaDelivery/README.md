@@ -99,3 +99,7 @@ Photos come from Unsplash. See [PHOTOS.md](../PHOTOS.md).
 ## How payment stays honest
 
 The server works out the price; the browser never sends it. An order counts as paid only after the server checks Razorpay's signature, and stock is reduced at that point.
+
+## Internship
+
+Oasis Infobyte (AICTE OIB-SIP): Web Development, Level 3.
