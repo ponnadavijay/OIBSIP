@@ -36,3 +36,7 @@ app/src/main/
     model/                   categories, units and conversion
   res/                       layouts, colours, styles, text
 ```
+
+## Internship
+
+Oasis Infobyte (AICTE OIB-SIP): Android Development, Task 1.
