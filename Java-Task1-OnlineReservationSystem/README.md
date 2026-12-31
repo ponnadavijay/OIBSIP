@@ -51,7 +51,3 @@ src/main/
 ## Internship
 
 Oasis Infobyte (AICTE OIB-SIP): Java Development, Task 1.
-
-## Internship
-
-Oasis Infobyte (AICTE OIB-SIP): Java Development, Task 1.
