@@ -6,7 +6,19 @@ import { Pizza } from '../menu/pizza.model.js';
 import { KITCHEN_STATUSES, Order } from './order.model.js';
 
 const toPart = (item) => ({ item: item._id, name: item.name, color: item.color, shape: item.shape });
-const partIds = (order) => [order.base, order.sauce, order.cheese, ...order.vegetables].map((p) => p.item);
+const partsOf = ({ base, sauce, cheese, vegetables }) => [base, sauce, cheese, ...vegetables];
+
+/** Adds up what a whole cart uses: ingredient id -> amount. */
+function countIngredients(lines) {
+  const needs = new Map();
+  for (const line of lines) {
+    for (const part of partsOf(line)) {
+      const id = String(part.item);
+      needs.set(id, (needs.get(id) ?? 0) + line.quantity);
+    }
+  }
+  return needs;
+}
 
 async function resolvePizza(input) {
   if (input.kind === 'menu') {
@@ -32,23 +44,26 @@ async function resolvePizza(input) {
 }
 
 /** The price always comes from the database, never from the browser. */
-export async function createOrder(userId, input) {
-  const pizza = await resolvePizza(input);
-  const short = [pizza.base, pizza.sauce, pizza.cheese, ...pizza.vegetables].find((i) => i.stock < input.quantity);
-  if (short) throw new ApiError(409, `Not enough ${short.name} left for this order`);
+export async function createOrder(userId, { items, address, phone }) {
+  const pizzas = [];
+  for (const item of items) pizzas.push({ pizza: await resolvePizza(item), quantity: item.quantity });
 
-  return Order.create({
-    user: userId,
+  const lines = pizzas.map(({ pizza, quantity }) => ({
     pizzaName: pizza.name,
     base: toPart(pizza.base),
     sauce: toPart(pizza.sauce),
     cheese: toPart(pizza.cheese),
     vegetables: pizza.vegetables.map(toPart),
-    quantity: input.quantity,
-    total: pizza.price * input.quantity,
-    address: input.address,
-    phone: input.phone,
-  });
+    price: pizza.price,
+    quantity,
+  }));
+
+  const needs = countIngredients(lines);
+  const short = pizzas.flatMap(({ pizza }) => partsOf(pizza)).find((i) => i.stock < needs.get(i.id));
+  if (short) throw new ApiError(409, `Not enough ${short.name} left for this order`);
+
+  const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+  return Order.create({ user: userId, items: lines, total, address, phone });
 }
 
 /**
@@ -67,7 +82,7 @@ export async function confirmPaid(filter, paymentId) {
     return existing;
   }
 
-  if (!(await takeStock(partIds(order), order.quantity))) {
+  if (!(await takeStock(countIngredients(order.items)))) {
     // Someone bought the last of an ingredient while this customer was paying.
     order.status = 'Cancelled';
     order.paymentStatus = 'refund_due';
@@ -85,6 +100,20 @@ export const listAllOrders = () =>
     .sort('-createdAt')
     .limit(200)
     .populate('user', 'name email');
+
+/** Figures for the admin overview. */
+export async function summarise() {
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+  const [today] = await Order.aggregate([
+    { $match: { createdAt: { $gte: startOfDay }, paymentStatus: 'paid' } },
+    { $group: { _id: null, orders: { $sum: 1 }, sales: { $sum: '$total' } } },
+  ]);
+  const [received, inKitchen] = await Promise.all(
+    KITCHEN_STATUSES.slice(0, 2).map((status) => Order.countDocuments({ status })),
+  );
+  return { ordersToday: today?.orders ?? 0, salesToday: today?.sales ?? 0, received, inKitchen };
+}
 
 export async function updateStatus(id, status) {
   const earlier = KITCHEN_STATUSES.slice(0, KITCHEN_STATUSES.indexOf(status));

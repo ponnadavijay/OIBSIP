@@ -40,6 +40,19 @@ public class AuthService {
         return member.get();
     }
 
+    public Member rename(Member member, AuthRequests.Profile request) {
+        members.rename(member.id(), request.name().strip());
+        return members.findById(member.id()).orElseThrow();
+    }
+
+    public Member changePassword(Member member, AuthRequests.ChangePassword request) {
+        if (!encoder.matches(request.currentPassword(), member.passwordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Your current password is incorrect");
+        }
+        members.setPasswordHash(member.id(), encoder.encode(request.password()));
+        return members.findById(member.id()).orElseThrow();
+    }
+
     private static String normalise(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
     }

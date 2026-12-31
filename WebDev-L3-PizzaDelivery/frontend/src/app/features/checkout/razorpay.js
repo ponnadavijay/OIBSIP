@@ -25,7 +25,7 @@ export async function openRazorpay(payment, { name, email, phone }) {
       currency: payment.currency,
       name: 'Slice Street',
       prefill: { name, email, contact: phone },
-      theme: { color: '#12382b' },
+      theme: { color: '#d8371f' },
       modal: { ondismiss: () => resolve(null) },
       handler: (result) =>
         resolve({

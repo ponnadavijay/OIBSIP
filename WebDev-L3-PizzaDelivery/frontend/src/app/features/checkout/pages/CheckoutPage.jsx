@@ -1,31 +1,44 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { paths } from '../../../routes/paths.js';
 import { Notice } from '../../../shared/components/Feedback.jsx';
 import { Field } from '../../../shared/components/Field.jsx';
-import { PizzaArt } from '../../../shared/components/PizzaArt.jsx';
 import { formatPrice } from '../../../shared/utils/format.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { toOrderItem, useCart } from '../../cart/CartContext.jsx';
 import { completeDemoPayment, createOrder, verifyPayment } from '../checkout.api.js';
+import { CartLine } from '../components/CartLine.jsx';
 import { DemoPayment } from '../components/DemoPayment.jsx';
-import { clearDraft, readDraft, toOrderBody } from '../draft.js';
 import { openRazorpay } from '../razorpay.js';
 
 export function CheckoutPage() {
   const { user } = useAuth();
+  const { lines, count, total, clear } = useCart();
   const navigate = useNavigate();
-  const [draft] = useState(readDraft);
-  const [quantity, setQuantity] = useState(1);
   const [demo, setDemo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
 
-  if (!draft) return <Navigate to={paths.menu} replace />;
-  const { pizza } = draft;
+  if (!lines.length) {
+    return (
+      <section className="card empty-cart">
+        <h1>Your cart is empty</h1>
+        <p className="muted">Add a pizza from the menu, or build one from the base up.</p>
+        <div className="row">
+          <Link className="button" to={paths.menu}>
+            See the menu
+          </Link>
+          <Link className="button button--quiet" to={paths.builder}>
+            Build your own
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   function finish() {
-    clearDraft();
     navigate(paths.orders, { replace: true });
+    clear();
   }
 
   /** Runs one payment step and shows any problem on the page. */
@@ -46,7 +59,7 @@ export function CheckoutPage() {
     event.preventDefault();
     const { address, phone } = Object.fromEntries(new FormData(event.currentTarget));
     run(async () => {
-      const { payment } = await createOrder(toOrderBody(draft, { quantity, address, phone }));
+      const { payment } = await createOrder({ items: lines.map(toOrderItem), address, phone });
       if (payment.mode === 'demo') return setDemo(payment);
       const result = await openRazorpay(payment, { ...user, phone });
       if (!result) return setMessage('Payment was not completed. Nothing has been ordered.');
@@ -61,44 +74,33 @@ export function CheckoutPage() {
       finish();
     });
 
-  const rows = [
-    ['Base', pizza.base.name],
-    ['Sauce', pizza.sauce.name],
-    ['Cheese', pizza.cheese.name],
-    ['Vegetables', pizza.vegetables.map((v) => v.name).join(', ') || 'None'],
-  ];
-
   return (
     <>
       <h1>Order summary</h1>
       <form className="checkout" onSubmit={pay}>
-        <section className="checkout__pizza">
-          <PizzaArt {...pizza} />
-          <div>
-            <h2>{pizza.name}</h2>
-            <dl className="facts">
-              {rows.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <section className="card stack">
+          <h2>Delivery details</h2>
+          <Field label="Delivery address" as="textarea" name="address" rows={3} defaultValue={user.address} minLength={10} maxLength={300} autoComplete="street-address" required />
+          <Field label="Mobile number" name="phone" type="tel" inputMode="numeric" defaultValue={user.phone} pattern="[6-9][0-9]{9}" title="Enter a 10-digit mobile number" autoComplete="tel-national" required />
+          {!user.address && (
+            <p className="muted">
+              Save these in <Link to={paths.profile}>your profile</Link> to skip typing them next time.
+            </p>
+          )}
         </section>
-        <section className="stack">
-          <Field label="Quantity" as="select" value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}>
-            {Array.from({ length: 10 }, (_, i) => (
-              <option key={i + 1}>{i + 1}</option>
+        <section className="card stack bill">
+          <h2>
+            Your cart <span className="muted">({count})</span>
+          </h2>
+          <ul>
+            {lines.map((line) => (
+              <CartLine key={line.key} line={line} />
             ))}
-          </Field>
-          <Field label="Delivery address" as="textarea" name="address" rows={3} minLength={10} maxLength={300} autoComplete="street-address" required />
-          <Field label="Mobile number" name="phone" type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" title="Enter a 10-digit mobile number" autoComplete="tel-national" required />
+          </ul>
+          <Link to={paths.menu}>Add more items</Link>
           <p className="total">
-            <span>
-              {formatPrice(pizza.price)} × {quantity}
-            </span>
-            <strong className="price price--large">{formatPrice(pizza.price * quantity)}</strong>
+            <span>To pay</span>
+            <strong className="price">{formatPrice(total)}</strong>
           </p>
           <Notice tone="error">{message}</Notice>
           <button className="button button--wide" disabled={busy}>

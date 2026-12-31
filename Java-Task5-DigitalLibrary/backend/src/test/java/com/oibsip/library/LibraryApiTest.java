@@ -157,6 +157,30 @@ class LibraryApiTest {
     }
 
     @Test
+    void profileAndPassword() throws Exception {
+        Browser user = member();
+        String email = user.get("/api/auth/me").body().get("email").asText();
+        Browser phone = new Browser();
+        phone.login(email, "password1");
+
+        Map<String, String> profile = Map.of("name", " Asha Rao ", "role", "ADMIN");
+        assertThat(user.send("PUT", "/api/auth/me", profile).status()).isEqualTo(200);
+        JsonNode me = user.get("/api/auth/me").body();
+        assertThat(me.get("name").asText()).isEqualTo("Asha Rao");
+        assertThat(me.get("role").asText()).isEqualTo("USER");
+        assertThat(user.send("PUT", "/api/auth/me", Map.of("name", " ")).status()).isEqualTo(400);
+
+        Map<String, String> wrong = Map.of("currentPassword", "nope", "password", "password2");
+        assertThat(user.send("PUT", "/api/auth/password", wrong).status()).isEqualTo(400);
+        Map<String, String> right = Map.of("currentPassword", "password1", "password", "password2");
+        assertThat(user.send("PUT", "/api/auth/password", right).status()).isEqualTo(204);
+        assertThat(user.get("/api/auth/me").status()).isEqualTo(200);
+        assertThat(phone.get("/api/auth/me").status()).isEqualTo(401);
+        assertThat(new Browser().login(email, "password2").status()).isEqualTo(200);
+        assertThat(new Browser().send("PUT", "/api/auth/me", profile).status()).isIn(401, 403);
+    }
+
+    @Test
     void searchAndCategories() throws Exception {
         assertThat(admin.get("/api/books?search=NARAYAN").body()).hasSize(1);
         assertThat(admin.get("/api/books?search=%25").body()).isEmpty();

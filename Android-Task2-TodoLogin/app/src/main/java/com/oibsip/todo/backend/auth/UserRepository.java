@@ -22,23 +22,42 @@ public final class UserRepository {
         values.put("password_hash", PasswordHasher.hash(password));
         long id = database.getWritableDatabase()
                 .insertWithOnConflict("users", null, values, SQLiteDatabase.CONFLICT_IGNORE);
-        return id == -1 ? null : new User(id, name);
+        return id == -1 ? null : new User(id, name, normalise(email));
     }
 
     /** Returns null if the email or the password is wrong. */
     public User login(String email, String password) {
-        String sql = "SELECT id, name, password_hash FROM users WHERE email = ?";
+        String sql = "SELECT id, name, email, password_hash FROM users WHERE email = ?";
         try (Cursor row = database.getReadableDatabase().rawQuery(sql, new String[] {normalise(email)})) {
-            if (!row.moveToFirst() || !PasswordHasher.matches(password, row.getString(2))) return null;
-            return new User(row.getLong(0), row.getString(1));
+            if (!row.moveToFirst() || !PasswordHasher.matches(password, row.getString(3))) return null;
+            return new User(row.getLong(0), row.getString(1), row.getString(2));
         }
     }
 
     public User find(long id) {
-        String sql = "SELECT id, name FROM users WHERE id = ?";
+        String sql = "SELECT id, name, email FROM users WHERE id = ?";
         try (Cursor row = database.getReadableDatabase().rawQuery(sql, new String[] {String.valueOf(id)})) {
-            return row.moveToFirst() ? new User(row.getLong(0), row.getString(1)) : null;
+            return row.moveToFirst() ? new User(row.getLong(0), row.getString(1), row.getString(2)) : null;
         }
+    }
+
+    public void rename(long id, String name) {
+        ContentValues values = new ContentValues();
+        values.put("name", name);
+        update(id, values);
+    }
+
+    /** Returns false, and changes nothing, if the current password is wrong. */
+    public boolean changePassword(User user, String current, String replacement) {
+        if (login(user.email, current) == null) return false;
+        ContentValues values = new ContentValues();
+        values.put("password_hash", PasswordHasher.hash(replacement));
+        update(user.id, values);
+        return true;
+    }
+
+    private void update(long id, ContentValues values) {
+        database.getWritableDatabase().update("users", values, "id = ?", new String[] {String.valueOf(id)});
     }
 
     private static String normalise(String email) {

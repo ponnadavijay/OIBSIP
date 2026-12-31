@@ -16,22 +16,24 @@ export async function updateItem(id, changes) {
 }
 
 /**
- * Takes `quantity` of each ingredient. Each update only succeeds while enough
- * stock is left, so two orders at once cannot push stock below zero. If one
- * ingredient is short, whatever was already taken is put back.
+ * Takes stock for an order. `needs` maps ingredient id to amount. Each update
+ * only succeeds while enough is left, so two orders at once cannot push stock
+ * below zero. If one ingredient is short, whatever was already taken is put back.
  */
-export async function takeStock(ingredientIds, quantity) {
+export async function takeStock(needs) {
   const taken = [];
-  for (const id of ingredientIds) {
+  for (const [id, amount] of needs) {
     const { modifiedCount } = await InventoryItem.updateOne(
-      { _id: id, stock: { $gte: quantity } },
-      { $inc: { stock: -quantity } },
+      { _id: id, stock: { $gte: amount } },
+      { $inc: { stock: -amount } },
     );
     if (!modifiedCount) {
-      await InventoryItem.updateMany({ _id: { $in: taken } }, { $inc: { stock: quantity } });
+      for (const [takenId, back] of taken) {
+        await InventoryItem.updateOne({ _id: takenId }, { $inc: { stock: back } });
+      }
       return false;
     }
-    taken.push(id);
+    taken.push([id, amount]);
   }
   return true;
 }

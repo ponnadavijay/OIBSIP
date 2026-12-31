@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.oibsip.reservation.backend.auth.Account;
 import com.oibsip.reservation.backend.auth.AuthService;
 import com.oibsip.reservation.backend.auth.UserRepository;
 import com.oibsip.reservation.backend.booking.Booking;
@@ -14,11 +15,14 @@ import com.oibsip.reservation.backend.booking.BookingService;
 import com.oibsip.reservation.backend.booking.TravelClass;
 import com.oibsip.reservation.backend.shared.Database;
 import com.oibsip.reservation.backend.shared.ValidationException;
+import com.oibsip.reservation.backend.trains.Train;
 import com.oibsip.reservation.backend.trains.TrainRepository;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -33,7 +37,7 @@ class BookingTest {
     void setUp() {
         database = new Database("jdbc:sqlite:" + folder.resolve("test.db"));
         auth = new AuthService(new UserRepository(database));
-        auth.createDemoUserIfEmpty();
+        auth.createSampleAccounts();
         Clock clock = Clock.fixed(Instant.parse("2027-01-10T06:00:00Z"), ZoneOffset.UTC);
         service = new BookingService(new BookingRepository(database), new TrainRepository(database), clock);
     }
@@ -53,7 +57,7 @@ class BookingTest {
 
     @Test
     void loginAcceptsOnlyTheRightPassword() {
-        assertEquals("demo", auth.login(" DEMO ", "demo1234".toCharArray()));
+        assertEquals("demo", auth.login(" DEMO ", "demo1234".toCharArray()).username());
         assertThrows(ValidationException.class, () -> auth.login("demo", "wrong".toCharArray()));
         assertThrows(ValidationException.class, () -> auth.login("' OR '1'='1", "x".toCharArray()));
         assertThrows(ValidationException.class, () -> auth.login("", new char[0]));
@@ -76,6 +80,55 @@ class BookingTest {
     void otherUsersCannotSeeABooking() {
         Booking booking = service.book("demo", valid());
         assertThrows(ValidationException.class, () -> service.fetch("someone", booking.pnr()));
+    }
+
+    @Test
+    void usersListTheirOwnBookingsAndAdminsListAll() {
+        Account demo = auth.login("demo", "demo1234".toCharArray());
+        Account admin = auth.login("admin", "admin1234".toCharArray());
+        assertFalse(demo.isAdmin());
+        assertTrue(admin.isAdmin());
+        Booking later = service.book("demo", request("A", "12727", "12-01-2027", "Visakhapatnam", "Hyderabad"));
+        Booking sooner = service.book("demo", valid());
+        Booking other = service.book("admin", request("B", "12727", "11-01-2027", "Visakhapatnam", "Hyderabad"));
+        assertEquals(List.of(sooner, later), service.list(demo));
+        assertEquals(List.of(sooner, other, later), service.list(admin));
+        assertTrue(service.isUpcoming(sooner));
+    }
+
+    @Test
+    void searchFindsTrainsInTheRightDirection() {
+        TrainRepository trains = new TrainRepository(database);
+        assertEquals(List.of(12727, 12805),
+                trains.findBetween("Visakhapatnam", "Vijayawada").stream().map(Train::number).toList());
+        assertTrue(trains.findBetween("Vijayawada", "Visakhapatnam").isEmpty());
+        assertEquals(1, trains.stations().stream().filter("New Delhi"::equals).count());
+    }
+
+    @Test
+    void profileAndPasswordCanBeChanged() {
+        assertEquals("Asha Rao", auth.rename("demo", " Asha Rao ").fullName());
+        assertThrows(ValidationException.class, () -> auth.rename("demo", " "));
+        assertThrows(ValidationException.class,
+                () -> auth.changePassword("demo", "wrong".toCharArray(), "newpass99".toCharArray()));
+        assertThrows(ValidationException.class,
+                () -> auth.changePassword("demo", "demo1234".toCharArray(), "short".toCharArray()));
+        auth.changePassword("demo", "demo1234".toCharArray(), "newpass99".toCharArray());
+        assertThrows(ValidationException.class, () -> auth.login("demo", "demo1234".toCharArray()));
+        assertEquals("Asha Rao", auth.login("demo", "newpass99".toCharArray()).fullName());
+    }
+
+    @Test
+    void opensADatabaseFromTheFirstVersion() throws Exception {
+        String url = "jdbc:sqlite:" + folder.resolve("old.db");
+        try (var connection = DriverManager.getConnection(url); var statement = connection.createStatement()) {
+            statement.executeUpdate("CREATE TABLE users (username TEXT PRIMARY KEY COLLATE NOCASE, password_hash TEXT NOT NULL)");
+            statement.executeUpdate("INSERT INTO users VALUES ('ravi', 'x:y')");
+        }
+        AuthService upgraded = new AuthService(new UserRepository(new Database(url)));
+        upgraded.createSampleAccounts();
+        assertEquals("Ravi K", upgraded.rename("ravi", "Ravi K").fullName());
+        assertTrue(upgraded.login("admin", "admin1234".toCharArray()).isAdmin());
     }
 
     @Test

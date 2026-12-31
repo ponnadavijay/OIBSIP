@@ -11,7 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Ends the session of a member as soon as an admin blocks them. */
+/** Ends a session once an admin blocks the member, or the password is changed in another session. */
 public class ActiveMemberFilter extends OncePerRequestFilter {
     private final MemberRepository members;
 
@@ -29,10 +29,16 @@ public class ActiveMemberFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof Member member
-                && !members.isActive(member.id())) {
+                && !isCurrent(member)) {
             request.getSession().invalidate();
             SecurityContextHolder.clearContext();
         }
         chain.doFilter(request, response);
+    }
+
+    private boolean isCurrent(Member member) {
+        return members.findById(member.id())
+                .filter(saved -> saved.active() && saved.passwordHash().equals(member.passwordHash()))
+                .isPresent();
     }
 }

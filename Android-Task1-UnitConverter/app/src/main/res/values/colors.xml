@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_background">#0B5D66</color>
-    <color name="primary">#0B5D66</color>
-    <color name="page">#EDF6F6</color>
-    <color name="ink">#0C2B30</color>
-    <color name="muted">#46656A</color>
-    <color name="field">#FFFFFF</color>
-    <color name="line">#7F9DA1</color>
-    <color name="highlight">#FFE27A</color>
+    <color name="icon_background">#1B1C20</color>
+    <color name="primary">#1B1C20</color>
+    <color name="tape">#FFC629</color>
+    <color name="hook">#D2371F</color>
+    <color name="shade">#A6101216</color>
+    <color name="page">#FFFFFF</color>
+    <color name="ink">#1B1C20</color>
+    <color name="muted">#5D606A</color>
+    <color name="field">#F2F3F6</color>
+    <color name="line">#898D99</color>
 </resources>

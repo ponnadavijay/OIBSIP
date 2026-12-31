@@ -54,3 +54,23 @@ test('password reset signs out old sessions and hides unknown emails', async () 
   assert.equal((await t.api('POST', '/auth/login', { body: { email: 'reset@test.dev', password: 'password1' } })).status, 401);
   assert.equal((await t.api('POST', '/auth/login', { body: { email: 'reset@test.dev', password: 'newpassword2' } })).status, 200);
 });
+
+test('users and admins can edit their own profile, but not their role or email', async () => {
+  const token = await t.newUser('profile@test.dev');
+  const details = { name: 'Asha Rao', phone: '9876543210', address: '12 Lake Road, Vizag' };
+  const save = (body, as = token) => t.api('PATCH', '/auth/me', { token: as, body });
+  const { data } = await save({ ...details, role: 'admin', email: 'new@test.dev' });
+  assert.deepEqual({ ...data.user, id: null }, { ...details, id: null, role: 'user', email: 'profile@test.dev' });
+  assert.equal((await save({ ...details, phone: '123' })).status, 400);
+  assert.equal((await save({ name: 'Head chef', phone: '', address: '' }, await t.adminToken())).data.user.name, 'Head chef');
+});
+
+test('changing the password needs the old one and logs out other sessions', async () => {
+  const token = await t.newUser('change@test.dev');
+  const change = (currentPassword) =>
+    t.api('POST', '/auth/change-password', { token, body: { currentPassword, password: 'newpassword2' } });
+  assert.equal((await change('wrong')).status, 400);
+  const { data } = await change('password1');
+  assert.equal((await t.api('GET', '/auth/me', { token })).status, 401);
+  assert.equal((await t.api('GET', '/auth/me', { token: data.token })).status, 200);
+});

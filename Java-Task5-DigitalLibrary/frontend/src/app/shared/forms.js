@@ -1,14 +1,28 @@
 import { h, toast } from './dom.js';
+import { icon } from './icon.js';
 import { endSession, session } from './session.js';
 
 let ids = 0;
+
+/** Lets people check the password they typed. */
+function showButton(control) {
+  const button = h('button', { type: 'button', class: 'field__show', 'aria-label': 'Show password', 'aria-pressed': 'false' }, icon('eye'));
+  button.addEventListener('click', () => {
+    const show = control.type === 'password';
+    control.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+  });
+  return button;
+}
 
 export function field(label, props, tag = 'input') {
   const id = `field-${++ids}`;
   const { value, ...rest } = props;
   const control = h(tag, { id, ...rest });
   if (value !== undefined) control.value = value;
-  return h('div', { class: 'field' }, h('label', { for: id }, label), control);
+  return h('div', { class: 'field' },
+    h('label', { for: id }, label),
+    h('div', { class: 'field__control' }, control, props.type === 'password' && showButton(control)));
 }
 
 /** Runs an action with the button disabled. Returns the error, if any. */

@@ -5,15 +5,18 @@
     android:background="@drawable/task_card"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="8dp"
-    android:paddingTop="6dp"
-    android:paddingEnd="4dp"
-    android:paddingBottom="6dp">
+    android:minHeight="76dp"
+    android:paddingStart="14dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="10dp">
 
     <CheckBox
         android:id="@+id/done"
         android:layout_width="48dp"
-        android:layout_height="48dp" />
+        android:layout_height="48dp"
+        android:button="@drawable/check"
+        android:paddingStart="0dp" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -26,7 +29,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="@color/ink"
-            android:textSize="17sp" />
+            android:fontFamily="sans-serif-medium"
+            android:textSize="18sp" />
 
         <TextView
             android:id="@+id/notes"
@@ -37,9 +41,10 @@
             android:textSize="15sp" />
     </LinearLayout>
 
-    <Button
+    <ImageButton
         android:id="@+id/delete"
-        style="@style/TextButton"
-        android:text="@string/delete"
-        android:textColor="@color/danger" />
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_delete" />
 </LinearLayout>

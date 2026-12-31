@@ -15,6 +15,10 @@ export async function getAllOrders(_req, res) {
   res.json({ orders: await orderService.listAllOrders() });
 }
 
+export async function getSummary(_req, res) {
+  res.json({ summary: await orderService.summarise() });
+}
+
 export async function patchStatus(req, res) {
   res.json({ order: await orderService.updateStatus(req.params.id, req.body.status) });
 }

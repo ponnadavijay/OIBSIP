@@ -12,7 +12,15 @@
     <string name="go_sign_up">Create an account</string>
     <string name="go_login">I already have an account</string>
     <string name="log_out">Log out</string>
+    <string name="profile">Profile</string>
+    <string name="save_name">Save name</string>
+    <string name="name_saved">Name saved</string>
+    <string name="password_current">Current password</string>
+    <string name="password_replacement">New password (8 or more characters, with a number)</string>
+    <string name="change_password">Change password</string>
+    <string name="password_changed">Password changed</string>
     <string name="tasks_title">%1$s\u2019s tasks</string>
+    <string name="progress">%1$d of %2$d done</string>
     <string name="add_task">Add task</string>
     <string name="task_name">Task name</string>
     <string name="task_notes">Notes (optional)</string>
@@ -25,6 +33,7 @@
     <string name="error_email">Enter a valid email</string>
     <string name="error_password">Use at least 8 characters with a number</string>
     <string name="error_password_empty">Enter your password</string>
+    <string name="error_password_current">Your current password is incorrect</string>
     <string name="error_login">Email or password is incorrect</string>
     <string name="error_exists">An account with this email already exists</string>
     <string name="error_task_name">Enter a task name</string>

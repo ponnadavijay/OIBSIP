@@ -1,5 +1,6 @@
+import { cover } from '../../shared/bookArt.js';
 import { h, toast } from '../../shared/dom.js';
-import { actionButton, field } from '../../shared/forms.js';
+import { actionButton } from '../../shared/forms.js';
 import { get, post } from '../../shared/http.js';
 
 function bookAction(book, mine, refresh) {
@@ -22,9 +23,9 @@ function bookAction(book, mine, refresh) {
 
 const bookCard = (book, mine, refresh) =>
   h('article', { class: 'book' },
+    h('div', { class: 'book__cover' }, cover(book)),
     h('h2', null, book.title),
-    h('p', null, book.author),
-    h('p', { class: 'muted' }, `${book.category}. ISBN ${book.isbn}`),
+    h('p', { class: 'muted' }, book.author),
     h('p', { class: book.available ? 'in' : 'out' },
       book.available ? `${book.available} of ${book.quantity} on the shelf` : 'All copies on loan',
       book.waiting ? `, ${book.waiting} waiting` : ''),
@@ -46,16 +47,9 @@ export async function cataloguePage({ params, go, refresh }) {
   const open = (next) => go(`/catalogue?${new URLSearchParams({ search, category, ...next })}`);
 
   return h('section', null,
-    h('h1', null, 'Catalogue'),
-    h('form', {
-      class: 'search', role: 'search',
-      onsubmit: (event) => {
-        event.preventDefault();
-        open({ search: new FormData(event.target).get('search') });
-      },
-    },
-    field('Title or author', { name: 'search', type: 'search', value: search }),
-    h('button', null, 'Search')),
+    h('div', { class: 'head' },
+      h('h1', null, search ? `Results for “${search}”` : 'Find your next read'),
+      h('p', null, `${books.length} ${books.length === 1 ? 'title' : 'titles'}`)),
     h('div', { class: 'chips', role: 'group', 'aria-label': 'Category' },
       ['', ...categories].map((name) =>
         h('button', { type: 'button', class: 'chip', 'aria-pressed': String(name === category), onclick: () => open({ category: name }) },

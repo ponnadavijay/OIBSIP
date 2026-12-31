@@ -1,8 +1,8 @@
 import { homeOf, routes } from './routes.js';
+import { drawShell } from './shell.js';
 import { h } from './shared/dom.js';
-import { loadUser, logout, session } from './shared/session.js';
+import { loadUser, session } from './shared/session.js';
 
-const topbar = document.getElementById('topbar');
 const main = document.getElementById('page');
 let latest = 0;
 
@@ -16,19 +16,6 @@ function readHash() {
   return { path, params: new URLSearchParams(query) };
 }
 
-function drawTopbar(path) {
-  const { user } = session;
-  const links = Object.entries(routes)
-    .filter(([, route]) => user && route.nav && route.role === user.role)
-    .map(([to, route]) => h('a', { href: `#${to}`, 'aria-current': to === path ? 'page' : null }, route.nav));
-  const signOut = h('button', { type: 'button', class: 'plain', onclick: () => logout().then(() => go('/login')) }, 'Log out');
-  topbar.replaceChildren(
-    h('div', { class: 'topbar' },
-      h('a', { class: 'brand', href: `#${homeOf(user)}` }, 'Reading Room'),
-      user && h('nav', { 'aria-label': 'Main' }, links, signOut)),
-  );
-}
-
 async function render() {
   const turn = ++latest;
   const { path, params } = readHash();
@@ -38,7 +25,7 @@ async function render() {
     location.replace(`#${homeOf(session.user)}`);
     return;
   }
-  drawTopbar(path);
+  drawShell({ path, params, go });
   let content;
   try {
     content = await route.page({ params, go, refresh: render });

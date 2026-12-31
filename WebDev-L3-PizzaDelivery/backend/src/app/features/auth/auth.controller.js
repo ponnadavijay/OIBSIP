@@ -36,3 +36,11 @@ export async function resetPassword(req, res) {
 export function me(req, res) {
   res.json({ user: req.user.toPublic() });
 }
+
+export async function updateMe(req, res) {
+  res.json({ user: await authService.updateProfile(req.user, req.body) });
+}
+
+export async function changePassword(req, res) {
+  res.json(await authService.changePassword(req.user, req.body));
+}

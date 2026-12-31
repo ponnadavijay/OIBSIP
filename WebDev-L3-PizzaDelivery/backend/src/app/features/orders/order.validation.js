@@ -1,23 +1,25 @@
 import { z } from 'zod';
-import { objectId } from '../../shared/utils/schemas.js';
+import { address, objectId, phone } from '../../shared/utils/schemas.js';
 import { KITCHEN_STATUSES } from './order.model.js';
 
-const delivery = {
-  quantity: z.number().int().min(1).max(10, 'You can order up to 10 at a time'),
-  address: z.string().trim().min(10, 'Enter your full delivery address').max(300),
-  phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit mobile number'),
-};
+const quantity = z.number().int().min(1).max(10, 'You can order up to 10 of each pizza');
 
-export const createBody = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('menu'), pizzaId: objectId, ...delivery }),
+const cartItem = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('menu'), pizzaId: objectId, quantity }),
   z.object({
     kind: z.literal('custom'),
     baseId: objectId,
     sauceId: objectId,
     cheeseId: objectId,
     vegetableIds: z.array(objectId).max(12),
-    ...delivery,
+    quantity,
   }),
 ]);
+
+export const createBody = z.object({
+  items: z.array(cartItem).min(1, 'Your cart is empty').max(10, 'Your cart is full'),
+  address,
+  phone,
+});
 
 export const statusBody = z.object({ status: z.enum(KITCHEN_STATUSES) });

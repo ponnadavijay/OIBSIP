@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_background">#22252E</color>
-    <color name="page">#181A21</color>
-    <color name="key">#2B2F3A</color>
-    <color name="key_operator">#3D4660</color>
-    <color name="key_equals">#B8F34A</color>
+    <color name="icon_background">#2B2E31</color>
+    <color name="page">#15181A</color>
+    <color name="shade">#CC15181A</color>
+    <color name="screen">#C3D0AE</color>
+    <color name="screen_edge">#8C9A78</color>
+    <color name="key">#3F464B</color>
+    <color name="key_edge">#23282B</color>
+    <color name="key_operator">#8A4527</color>
+    <color name="key_operator_edge">#582A16</color>
+    <color name="key_clear">#C03A1D</color>
+    <color name="key_clear_edge">#7E2410</color>
+    <color name="key_equals">#F6B90F</color>
+    <color name="key_equals_edge">#B07F00</color>
     <color name="text">#FFFFFF</color>
-    <color name="text_muted">#B4BACB</color>
-    <color name="text_on_equals">#1B2408</color>
+    <color name="text_on_screen">#1D2616</color>
+    <color name="text_muted">#46533A</color>
+    <color name="text_on_equals">#2A1F00</color>
 </resources>

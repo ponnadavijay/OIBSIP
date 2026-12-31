@@ -14,14 +14,15 @@ before(async () => {
 });
 after(() => t.stop());
 
-const delivery = { quantity: 1, address: '12 Lake Road, Vizag', phone: '9876543210' };
+const delivery = { address: '12 Lake Road, Vizag', phone: '9876543210' };
 const inventory = async () => (await t.api('GET', '/inventory', { token: admin })).data.items;
 const stockOf = async (name) => (await inventory()).find((i) => i.name === name).stock;
 const setStock = async (name, stock) => {
   const item = (await inventory()).find((i) => i.name === name);
   return t.api('PATCH', `/inventory/${item._id}`, { token: admin, body: { stock } });
 };
-const place = (body, token = user) => t.api('POST', '/orders', { token, body: { ...delivery, ...body } });
+const placeAll = (items, token = user) => t.api('POST', '/orders', { token, body: { ...delivery, items } });
+const place = (item, token) => placeAll([{ quantity: 1, ...item }], token);
 const pay = (orderId, token = user) => t.api('POST', '/payments/demo-success', { token, body: { orderId } });
 const margherita = async () => (await t.api('GET', '/menu/pizzas')).data.pizzas.find((p) => p.name === 'Margherita');
 
@@ -56,6 +57,29 @@ test('ingredients in the wrong step are rejected', async () => {
   const { ingredients: g } = (await t.api('GET', '/menu/ingredients')).data;
   const res = await place({ kind: 'custom', baseId: g.sauce[0].id, sauceId: g.sauce[0].id, cheeseId: g.cheese[0].id, vegetableIds: [] });
   assert.equal(res.status, 400);
+});
+
+test('a cart is one order, and shared ingredients are added up', async () => {
+  const { pizzas } = (await t.api('GET', '/menu/pizzas')).data;
+  const [a, b] = ['Margherita', 'Farm Stand'].map((name) => pizzas.find((p) => p.name === name));
+  const items = [
+    { kind: 'menu', pizzaId: a.id, quantity: 2 },
+    { kind: 'menu', pizzaId: b.id, quantity: 1 },
+  ];
+  const mozzarella = await stockOf('Mozzarella');
+  await setStock('Mozzarella', 2);
+  assert.equal((await placeAll(items)).status, 409);
+  await setStock('Mozzarella', mozzarella);
+
+  const res = await placeAll(items);
+  assert.equal(res.data.order.total, a.price * 2 + b.price);
+  await pay(res.data.payment.orderId);
+  assert.equal(await stockOf('Mozzarella'), mozzarella - 3);
+  assert.equal((await placeAll([])).status, 400);
+
+  const { summary } = (await t.api('GET', '/orders/summary', { token: admin })).data;
+  assert.ok(summary.ordersToday >= 1 && summary.salesToday >= res.data.order.total && summary.received >= 1);
+  assert.equal((await t.api('GET', '/orders/summary', { token: user })).status, 403);
 });
 
 test('the last ingredient can only be sold once', async () => {

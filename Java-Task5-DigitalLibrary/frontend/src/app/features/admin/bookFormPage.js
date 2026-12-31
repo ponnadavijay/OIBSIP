@@ -7,7 +7,7 @@ export async function bookFormPage({ params, go }) {
   const book = id ? (await get('/books')).find((b) => b.id === id) : { title: '', author: '', isbn: '', category: '', quantity: 1 };
   if (!book) return h('p', { class: 'empty' }, 'This book no longer exists.');
 
-  return h('section', { class: 'narrow' },
+  return h('section', { class: 'card narrow' },
     h('h1', null, id ? 'Edit book' : 'Add a book'),
     form('Save book', [
       field('Title', { name: 'title', value: book.title, maxlength: 200, required: true }),

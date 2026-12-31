@@ -30,7 +30,7 @@ public final class Main {
 
     static MainWindow createWindow(Database database) {
         AuthService auth = new AuthService(new UserRepository(database));
-        auth.createDemoUserIfEmpty();
+        auth.createSampleAccounts();
         TrainRepository trains = new TrainRepository(database);
         BookingService bookings =
                 new BookingService(new BookingRepository(database), trains, Clock.systemDefaultZone());

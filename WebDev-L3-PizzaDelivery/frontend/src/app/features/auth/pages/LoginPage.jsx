@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
-import { paths } from '../../../routes/paths.js';
+import { Link, Navigate, NavLink, useLocation } from 'react-router-dom';
+import { homeOf, paths } from '../../../routes/paths.js';
 import { Notice } from '../../../shared/components/Feedback.jsx';
 import { Field } from '../../../shared/components/Field.jsx';
 import { useAuth } from '../AuthContext.jsx';
@@ -15,7 +15,7 @@ export function LoginPage({ role }) {
   const isAdmin = role === 'admin';
 
   if (user) {
-    const home = user.role === 'admin' ? paths.adminOrders : paths.menu;
+    const home = homeOf(user);
     return <Navigate to={user.role === role ? (state?.from ?? home) : home} replace />;
   }
 
@@ -39,7 +39,13 @@ export function LoginPage({ role }) {
   return (
     <AuthForm
       title={isAdmin ? 'Store admin' : 'Log in to order'}
-      intro={isAdmin ? 'Manage orders and stock.' : null}
+      intro={isAdmin ? 'Manage orders and stock.' : 'Hot pizza is a few taps away.'}
+      tabs={
+        <nav className="tabs" aria-label="Account type">
+          <NavLink to={paths.login}>Customer</NavLink>
+          <NavLink to={paths.adminLogin}>Admin</NavLink>
+        </nav>
+      }
       submitLabel="Log in"
       onSubmit={submit}
       footer={

@@ -1,9 +1,10 @@
 import { h, toast } from '../../shared/dom.js';
 import { field, form } from '../../shared/forms.js';
 import { post } from '../../shared/http.js';
+import { authFrame } from './authFrame.js';
 
 export const registerPage = ({ go }) =>
-  h('section', { class: 'narrow' },
+  authFrame(
     h('h1', null, 'Become a member'),
     form('Create account', [
       field('Name', { name: 'name', autocomplete: 'name', maxlength: 80, required: true }),

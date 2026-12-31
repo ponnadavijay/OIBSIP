@@ -24,7 +24,9 @@ import com.oibsip.todo.backend.shared.AppDatabase;
 import com.oibsip.todo.backend.tasks.TaskRepository;
 import com.oibsip.todo.frontend.auth.LoginActivity;
 import com.oibsip.todo.frontend.auth.SignUpActivity;
+import com.oibsip.todo.frontend.profile.ProfileActivity;
 import com.oibsip.todo.frontend.tasks.TaskListActivity;
+import java.util.function.BooleanSupplier;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -67,6 +69,14 @@ public class TodoAppTest {
         return null;
     }
 
+    private static void waitUntil(BooleanSupplier condition) throws Exception {
+        for (int i = 0; i < 200 && !condition.getAsBoolean(); i++) {
+            Thread.sleep(25);
+            ShadowLooper.idleMainLooper();
+        }
+        assertTrue(condition.getAsBoolean());
+    }
+
     private static ListView list(Activity screen) {
         ShadowLooper.idleMainLooper();
         ListView list = screen.findViewById(R.id.tasks);
@@ -89,9 +99,34 @@ public class TodoAppTest {
         assertEquals(TaskListActivity.class, nextScreen(signUp));
 
         TaskListActivity tasks = open(TaskListActivity.class);
-        tasks.findViewById(R.id.log_out).performClick();
-        assertEquals(LoginActivity.class, nextScreen(tasks));
+        tasks.findViewById(R.id.profile).performClick();
+        assertEquals(ProfileActivity.class, nextScreen(tasks));
+        ProfileActivity profile = open(ProfileActivity.class);
+        profile.findViewById(R.id.log_out).performClick();
+        assertEquals(LoginActivity.class, nextScreen(profile));
         assertNull(new Session(context).user());
+    }
+
+    @Test
+    public void profileChangesNameAndPassword() throws Exception {
+        new Session(context).start(users.register("Asha", "asha@test.dev", "password1"));
+        ProfileActivity profile = open(ProfileActivity.class);
+        type(profile, R.id.name, "Asha Rao");
+        profile.findViewById(R.id.save_name).performClick();
+        TextView title = open(TaskListActivity.class).findViewById(R.id.title);
+        assertTrue(title.getText().toString().startsWith("Asha Rao"));
+
+        EditText current = profile.findViewById(R.id.current_password);
+        type(profile, R.id.current_password, "wrong");
+        type(profile, R.id.new_password, "password2");
+        profile.findViewById(R.id.change_password).performClick();
+        waitUntil(() -> current.getError() != null);
+        assertNotNull(users.login("asha@test.dev", "password1"));
+        type(profile, R.id.current_password, "password1");
+        profile.findViewById(R.id.change_password).performClick();
+        waitUntil(() -> current.length() == 0);
+        assertNotNull(users.login("asha@test.dev", "password2"));
+        assertNull(users.login("asha@test.dev", "password1"));
     }
 
     @Test

@@ -1,6 +1,8 @@
 CREATE TABLE IF NOT EXISTS users (
   username      TEXT PRIMARY KEY COLLATE NOCASE,
-  password_hash TEXT NOT NULL
+  password_hash TEXT NOT NULL,
+  role          TEXT NOT NULL DEFAULT 'USER',
+  full_name     TEXT NOT NULL DEFAULT ''
 );
 
 -- route: station names in travel order, separated by '|'

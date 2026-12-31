@@ -1,31 +1,40 @@
 import { Notice } from '../../../shared/components/Feedback.jsx';
-import { PizzaArt } from '../../../shared/components/PizzaArt.jsx';
+import { PizzaPicture } from '../../../shared/components/PizzaPicture.jsx';
 import { formatDate, formatPrice } from '../../../shared/utils/format.js';
+import { orderNumber, partNames } from '../status.js';
 import { StatusTracker } from './StatusTracker.jsx';
 
 export function OrderCard({ order }) {
-  const parts = [order.base, order.sauce, order.cheese, ...order.vegetables].map((p) => p.name);
   return (
-    <article className="order">
-      <PizzaArt {...order} />
-      <div>
-        <div className="order__head">
-          <h2>
-            {order.quantity} × {order.pizzaName}
-          </h2>
-          <strong className="price">{formatPrice(order.total)}</strong>
+    <article className="card order">
+      <header>
+        <div>
+          <h2>Order {orderNumber(order)}</h2>
+          <p className="muted">{formatDate(order.createdAt)}</p>
         </div>
-        <p className="muted">
-          {formatDate(order.createdAt)}. {parts.join(', ')}
-        </p>
-        {order.status === 'Cancelled' ? (
-          <Notice tone="error">
-            Cancelled: an ingredient ran out while you were paying. Your {formatPrice(order.total)} will be refunded.
-          </Notice>
-        ) : (
-          <StatusTracker status={order.status} />
-        )}
-      </div>
+        <strong className="price">{formatPrice(order.total)}</strong>
+      </header>
+      <ul>
+        {order.items.map((item, i) => (
+          <li key={i} className="order__item">
+            <PizzaPicture name={item.pizzaName} {...item} />
+            <div>
+              <strong>
+                {item.quantity} × {item.pizzaName}
+              </strong>
+              <p className="muted">{partNames(item)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {order.status === 'Cancelled' ? (
+        <Notice tone="error">
+          Cancelled: an ingredient ran out while you were paying. Your {formatPrice(order.total)} will be refunded.
+        </Notice>
+      ) : (
+        <StatusTracker status={order.status} />
+      )}
+      <p className="muted">Delivering to {order.address}</p>
     </article>
   );
 }

@@ -10,7 +10,7 @@ export async function membersPage({ refresh }) {
     table([
       ['Name', (m) => m.name],
       ['Email', (m) => m.email],
-      ['Status', (m) => (m.active ? 'Active' : h('span', { class: 'out' }, 'Blocked'))],
+      ['Status', (m) => (m.active ? h('span', { class: 'pill pill--ok' }, 'Active') : h('span', { class: 'pill pill--low' }, 'Blocked'))],
       ['', (m) => actionButton(m.active ? 'Block' : 'Unblock', async () => {
         await request(`/admin/members/${m.id}`, { method: 'PATCH', body: { active: !m.active } });
         toast(m.active ? `${m.name} is blocked` : `${m.name} can use the library again`);

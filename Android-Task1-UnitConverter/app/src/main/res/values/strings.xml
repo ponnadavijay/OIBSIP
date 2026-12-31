@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Unit Converter</string>
-    <string name="title">Convert a measurement</string>
+    <string name="title">Unit Converter</string>
     <string name="category">Measurement</string>
     <string name="value">Value</string>
     <string name="from">From</string>

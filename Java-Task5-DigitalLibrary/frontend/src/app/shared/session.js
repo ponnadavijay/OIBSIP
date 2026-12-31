@@ -1,4 +1,4 @@
-import { get, post } from './http.js';
+import { get, post, request } from './http.js';
 
 export const session = { user: null };
 
@@ -9,6 +9,12 @@ export async function loadUser() {
 export async function login(credentials) {
   session.user = await post('/auth/login', credentials);
 }
+
+export async function saveProfile(values) {
+  session.user = await request('/auth/me', { method: 'PUT', body: values });
+}
+
+export const changePassword = (values) => request('/auth/password', { method: 'PUT', body: values });
 
 export async function logout() {
   await post('/auth/logout').catch(() => {});

@@ -81,3 +81,19 @@ export async function resetPassword({ token, password }) {
   user.tokenVersion += 1;
   await user.save();
 }
+
+export async function updateProfile(user, changes) {
+  user.set(changes);
+  await user.save();
+  return user.toPublic();
+}
+
+/** Signs out every other session. The caller gets a new token to stay logged in. */
+export async function changePassword({ _id }, { currentPassword, password }) {
+  const user = await User.findById(_id).select('+passwordHash');
+  if (!(await user.checkPassword(currentPassword))) throw new ApiError(400, 'Your current password is incorrect');
+  await user.setPassword(password);
+  user.tokenVersion += 1;
+  await user.save();
+  return { token: signJwt(user), message: 'Password changed. Other devices have been logged out.' };
+}

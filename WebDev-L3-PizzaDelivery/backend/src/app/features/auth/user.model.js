@@ -6,6 +6,9 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
+    // Saved delivery details, filled in at checkout.
+    phone: { type: String, default: '' },
+    address: { type: String, default: '' },
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     isVerified: { type: Boolean, default: false },
     tokenVersion: { type: Number, default: 0 },
@@ -26,7 +29,8 @@ userSchema.methods.checkPassword = function checkPassword(password) {
 };
 
 userSchema.methods.toPublic = function toPublic() {
-  return { id: this.id, name: this.name, email: this.email, role: this.role };
+  const { id, name, email, role, phone, address } = this;
+  return { id, name, email, role, phone, address };
 };
 
 export const User = mongoose.model('User', userSchema);

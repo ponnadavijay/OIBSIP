@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { updateItem } from '../admin.api.js';
+import { formatPrice } from '../../../shared/utils/format.js';
+import { isLow, updateItem } from '../admin.api.js';
+
+const RESTOCK = 50;
 
 export function InventoryRow({ item, onSaved, onError }) {
   const [stock, setStock] = useState(String(item.stock));
@@ -11,7 +14,8 @@ export function InventoryRow({ item, onSaved, onError }) {
   if (stock !== String(item.stock)) changes.stock = Number(stock);
   if (threshold !== String(item.threshold)) changes.threshold = Number(threshold);
   const valid = [stock, threshold].every((v) => /^\d+$/.test(v));
-  const low = item.stock < item.threshold;
+  const low = isLow(item);
+  const state = item.stock === 0 ? 'Out of stock' : low ? 'Low' : 'In stock';
 
   async function save() {
     setBusy(true);
@@ -24,15 +28,29 @@ export function InventoryRow({ item, onSaved, onError }) {
   }
 
   return (
-    <tr>
+    <tr className={low ? 'is-low' : ''}>
       <th scope="row">
-        {item.name}
-        {low && <span className="badge badge--low">Low</span>}
+        <span className="swatch" style={{ background: item.color }} />
+        <span>
+          {item.name}
+          <small className="muted">{formatPrice(item.price)} per pizza</small>
+        </span>
       </th>
       <td>
-        <input type="number" min="0" aria-label={`${item.name} stock`} value={stock} onChange={(e) => setStock(e.target.value)} />
+        <span className={`pill ${low ? 'pill--low' : 'pill--ok'}`}>{state}</span>
+        <span className="level">
+          <span style={{ width: `${Math.min(100, (item.stock / Math.max(100, item.threshold)) * 100)}%` }} />
+        </span>
       </td>
-      <td>
+      <td data-label="Stock">
+        <span className="restock">
+          <input type="number" min="0" aria-label={`${item.name} stock`} value={stock} onChange={(e) => setStock(e.target.value)} />
+          <button type="button" aria-label={`Add ${RESTOCK} to ${item.name}`} disabled={!valid} onClick={() => setStock(String(Number(stock) + RESTOCK))}>
+            +{RESTOCK}
+          </button>
+        </span>
+      </td>
+      <td data-label="Alert below">
         <input type="number" min="0" aria-label={`${item.name} alert level`} value={threshold} onChange={(e) => setThreshold(e.target.value)} />
       </td>
       <td>

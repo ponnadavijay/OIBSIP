@@ -5,7 +5,7 @@ import { useRequest } from '../../../shared/api/useRequest.js';
 import { Loading, Notice } from '../../../shared/components/Feedback.jsx';
 import { PizzaArt } from '../../../shared/components/PizzaArt.jsx';
 import { formatPrice } from '../../../shared/utils/format.js';
-import { saveDraft } from '../../checkout/draft.js';
+import { useCart } from '../../cart/CartContext.jsx';
 import { getIngredients } from '../../menu/menu.api.js';
 import { OptionList } from '../components/OptionList.jsx';
 import { buildPrice, STEPS } from '../steps.js';
@@ -14,6 +14,7 @@ const EMPTY = { base: null, sauce: null, cheese: null, vegetables: [] };
 
 export function BuilderPage() {
   const navigate = useNavigate();
+  const { add, isFull } = useCart();
   const { data: ingredients, error, loading } = useRequest(getIngredients);
   const [index, setIndex] = useState(0);
   const [pizza, setPizza] = useState(EMPTY);
@@ -38,7 +39,7 @@ export function BuilderPage() {
 
   function next() {
     if (!isLast) return setIndex(index + 1);
-    saveDraft({ kind: 'custom', pizza: { ...pizza, name: 'Custom pizza', price: buildPrice(pizza) } });
+    add('custom', { ...pizza, name: 'Custom pizza', price: buildPrice(pizza) });
     return navigate(paths.checkout);
   }
 
@@ -46,11 +47,11 @@ export function BuilderPage() {
     <div className="builder">
       <div className="builder__preview">
         <PizzaArt {...pizza} />
-        <p className="price price--large" aria-live="polite">
-          {formatPrice(buildPrice(pizza))}
+        <p aria-live="polite">
+          Your pizza <strong className="price">{formatPrice(buildPrice(pizza))}</strong>
         </p>
       </div>
-      <div>
+      <div className="card">
         <h1>Build your own</h1>
         <ol className="steps">
           {STEPS.map((s, i) => (
@@ -61,20 +62,20 @@ export function BuilderPage() {
                 disabled={!STEPS.slice(0, i).every(isDone)}
                 onClick={() => setIndex(i)}
               >
-                {i + 1}. {s.label}
+                <span>{i + 1}</span> {s.label}
               </button>
             </li>
           ))}
         </ol>
-        <OptionList step={step} options={ingredients[step.key]} isSelected={isSelected} onSelect={select} />
+        <OptionList step={step} pizza={pizza} options={ingredients[step.key]} isSelected={isSelected} onSelect={select} />
         <div className="row">
           {index > 0 && (
             <button type="button" className="button button--quiet" onClick={() => setIndex(index - 1)}>
               Back
             </button>
           )}
-          <button type="button" className="button" disabled={!isDone(step)} onClick={next}>
-            {isLast ? 'Review order' : 'Next'}
+          <button type="button" className="button" disabled={!isDone(step) || (isLast && isFull)} onClick={next}>
+            {isLast ? 'Add to cart' : 'Next'}
           </button>
         </div>
       </div>

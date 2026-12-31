@@ -22,7 +22,7 @@ test('only a correctly signed Razorpay payment confirms the order', async () => 
   const owner = await User.findOne({ email: 'payer@test.dev' });
   const pizza = await Pizza.findOne({ name: 'Margherita' });
   const order = await createOrder(owner._id, {
-    kind: 'menu', pizzaId: pizza.id, quantity: 2, address: '12 Lake Road, Vizag', phone: '9876543210',
+    items: [{ kind: 'menu', pizzaId: pizza.id, quantity: 2 }], address: '12 Lake Road, Vizag', phone: '9876543210',
   });
   await Order.updateOne({ _id: order._id }, { razorpayOrderId: 'order_1' });
 

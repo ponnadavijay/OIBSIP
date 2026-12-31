@@ -11,6 +11,7 @@ orderRoutes.use(requireAuth);
 orderRoutes.post('/', requireRole('user'), validate({ body: createBody }), controller.createOrder);
 orderRoutes.get('/mine', requireRole('user'), controller.getMyOrders);
 orderRoutes.get('/', requireRole('admin'), controller.getAllOrders);
+orderRoutes.get('/summary', requireRole('admin'), controller.getSummary);
 orderRoutes.patch(
   '/:id/status',
   requireRole('admin'),

@@ -23,8 +23,8 @@ public class MemberRepository {
         return jdbc.sql("SELECT * FROM members WHERE role = 'USER' ORDER BY name").query(MemberRepository::map).list();
     }
 
-    public boolean isActive(long id) {
-        return jdbc.sql("SELECT active FROM members WHERE id = ?").param(id).query(Boolean.class).optional().orElse(false);
+    public Optional<Member> findById(long id) {
+        return jdbc.sql("SELECT * FROM members WHERE id = ?").param(id).query(MemberRepository::map).optional();
     }
 
     public boolean hasAdmin() {
@@ -37,6 +37,14 @@ public class MemberRepository {
                 INSERT INTO members (name, email, password_hash, role) VALUES (?, ?, ?, ?)
                 ON CONFLICT (email) DO NOTHING""")
                 .params(name, email, passwordHash, role).update() == 1;
+    }
+
+    public void rename(long id, String name) {
+        jdbc.sql("UPDATE members SET name = ? WHERE id = ?").params(name, id).update();
+    }
+
+    public void setPasswordHash(long id, String passwordHash) {
+        jdbc.sql("UPDATE members SET password_hash = ? WHERE id = ?").params(passwordHash, id).update();
     }
 
     public boolean setActive(long id, boolean active) {

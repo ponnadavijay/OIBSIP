@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40000000">
     <item>
-        <shape>
-            <solid android:color="@color/key_equals" />
-            <corners android:radius="18dp" />
-        </shape>
+        <layer-list>
+            <item>
+                <shape>
+                    <solid android:color="@color/key_equals_edge" />
+                    <corners android:radius="44dp" />
+                </shape>
+            </item>
+            <item android:bottom="6dp">
+                <shape>
+                    <solid android:color="@color/key_equals" />
+                    <corners android:radius="42dp" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
 </ripple>

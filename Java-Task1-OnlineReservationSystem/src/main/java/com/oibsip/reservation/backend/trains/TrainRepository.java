@@ -22,6 +22,15 @@ public class TrainRepository {
         return database.query("SELECT * FROM trains ORDER BY number", TrainRepository::map);
     }
 
+    /** Trains that stop at both stations, in this direction. */
+    public List<Train> findBetween(String from, String to) {
+        return findAll().stream().filter(train -> train.goesFrom(from, to)).toList();
+    }
+
+    public List<String> stations() {
+        return findAll().stream().flatMap(train -> train.route().stream()).distinct().sorted().toList();
+    }
+
     private static Train map(ResultSet row) throws SQLException {
         return new Train(row.getInt("number"), row.getString("name"), List.of(row.getString("route").split("\\|")));
     }

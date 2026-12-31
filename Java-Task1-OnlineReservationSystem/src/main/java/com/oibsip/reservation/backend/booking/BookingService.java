@@ -1,5 +1,6 @@
 package com.oibsip.reservation.backend.booking;
 
+import com.oibsip.reservation.backend.auth.Account;
 import com.oibsip.reservation.backend.shared.ValidationException;
 import com.oibsip.reservation.backend.trains.Train;
 import com.oibsip.reservation.backend.trains.TrainRepository;
@@ -9,6 +10,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.List;
 
 public class BookingService {
     /** Strict, so 31-02-2027 is rejected instead of being moved to 28 February. */
@@ -35,10 +37,10 @@ public class BookingService {
         if (request.source() == null || request.destination() == null) {
             throw new ValidationException("Choose both stations.");
         }
-        int from = train.route().indexOf(request.source());
-        int to = train.route().indexOf(request.destination());
-        if (from < 0 || to < 0) throw new ValidationException("This train does not stop at both stations.");
-        if (from >= to) {
+        if (!train.route().contains(request.source()) || !train.route().contains(request.destination())) {
+            throw new ValidationException("This train does not stop at both stations.");
+        }
+        if (!train.goesFrom(request.source(), request.destination())) {
             throw new ValidationException("This train does not go from " + request.source() + " to "
                     + request.destination() + ".");
         }
@@ -57,6 +59,19 @@ public class BookingService {
                 .orElseThrow(() -> new ValidationException("No booking of yours has this PNR."));
     }
 
+    /** The user's own bookings, or every booking for an admin. Earliest journey first. */
+    public List<Booking> list(Account account) {
+        return account.isAdmin() ? bookings.findAll() : bookings.findByUser(account.username());
+    }
+
+    public boolean isUpcoming(Booking booking) {
+        return !booking.journeyDate().isBefore(LocalDate.now(clock));
+    }
+
+    public LocalDate today() {
+        return LocalDate.now(clock);
+    }
+
     public void cancel(Booking booking) {
         if (!bookings.delete(booking.pnr(), booking.username())) {
             throw new ValidationException("This booking was already cancelled.");
@@ -70,7 +85,8 @@ public class BookingService {
                 .orElseThrow(() -> new ValidationException("No train has this number."));
     }
 
-    private LocalDate parseDate(String text) {
+    /** Reads a journey date typed by the user and checks that it has not passed. */
+    public LocalDate parseDate(String text) {
         try {
             LocalDate date = LocalDate.parse(text.strip(), DATE);
             if (date.isBefore(LocalDate.now(clock))) {

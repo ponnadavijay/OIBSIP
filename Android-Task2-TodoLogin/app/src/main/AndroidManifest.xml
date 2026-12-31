@@ -23,5 +23,9 @@
         <activity
             android:name=".frontend.tasks.TaskListActivity"
             android:exported="false" />
+        <activity
+            android:name=".frontend.profile.ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

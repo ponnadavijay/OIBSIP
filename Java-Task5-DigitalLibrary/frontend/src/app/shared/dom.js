@@ -13,6 +13,14 @@ export function h(tag, props, ...children) {
   return element;
 }
 
+/** Creates an SVG element. Text is added as text, never as HTML. */
+export function s(tag, props, ...children) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(props)) element.setAttribute(key, value);
+  element.append(...children.flat());
+  return element;
+}
+
 let timer;
 export function toast(text) {
   const box = document.getElementById('toast');

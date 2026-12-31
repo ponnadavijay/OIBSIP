@@ -26,6 +26,8 @@ public final class Database {
         this.url = url;
         try (Connection connection = connect(); Statement statement = connection.createStatement()) {
             statement.executeUpdate(readSchema());
+            addMissingColumn(statement, "role", "TEXT NOT NULL DEFAULT 'USER'");
+            addMissingColumn(statement, "full_name", "TEXT NOT NULL DEFAULT ''");
         } catch (SQLException e) {
             throw new DatabaseException(e);
         }
@@ -49,6 +51,15 @@ public final class Database {
         } catch (SQLException e) {
             throw new DatabaseException(e);
         }
+    }
+
+    /** Upgrades a users table that an earlier version of the application created. */
+    private static void addMissingColumn(Statement statement, String column, String type) throws SQLException {
+        try (ResultSet found = statement.executeQuery(
+                "SELECT 1 FROM pragma_table_info('users') WHERE name = '" + column + "'")) {
+            if (found.next()) return;
+        }
+        statement.executeUpdate("ALTER TABLE users ADD COLUMN " + column + " " + type);
     }
 
     private Connection connect() throws SQLException {

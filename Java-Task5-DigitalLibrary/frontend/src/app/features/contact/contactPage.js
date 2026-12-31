@@ -3,8 +3,9 @@ import { field, form } from '../../shared/forms.js';
 import { post } from '../../shared/http.js';
 
 export const contactPage = () =>
-  h('section', { class: 'narrow' },
+  h('section', { class: 'card narrow' },
     h('h1', null, 'Ask the library'),
+    h('p', { class: 'muted' }, 'A question, a missing book, a suggestion. A librarian reads every message.'),
     form('Send message', [
       field('Subject', { name: 'subject', maxlength: 120, required: true }),
       field('Message', { name: 'message', rows: 6, maxlength: 2000, required: true }, 'textarea'),

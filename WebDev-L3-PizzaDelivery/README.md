@@ -7,25 +7,31 @@ A full-stack pizza ordering site. Customers order from the menu or build their o
 | Menu | Pizza builder |
 | --- | --- |
 | ![Menu](screenshots/menu.png) | ![Pizza builder](screenshots/builder.png) |
-| **Admin orders** | **Admin inventory** |
-| ![Admin orders](screenshots/admin-orders.png) | ![Admin inventory](screenshots/admin-inventory.png) |
+| **Cart and checkout** | **My orders** |
+| ![Checkout](screenshots/checkout.png) | ![My orders](screenshots/my-orders.png) |
+| **Admin overview** | **Admin inventory** |
+| ![Admin overview](screenshots/admin-overview.png) | ![Admin inventory](screenshots/admin-inventory.png) |
 
-More: [checkout](screenshots/checkout.png), [order status on a phone](screenshots/order-status-mobile.png)
+More: [login](screenshots/login.png), [profile](screenshots/profile.png), [admin orders](screenshots/admin-orders.png), [order status on a phone](screenshots/order-status-mobile.png)
 
 ## Features
 
 **Customer**
 - Registration with email verification, JWT login, and password reset by email
-- Menu of ready-made pizzas
+- Menu with search, quick filters and sorting
+- Cart that holds several pizzas in one order
 - Builder: 5 bases, 5 sauces, cheese, and any number of vegetables
 - Order summary, then Razorpay checkout
+- Profile with saved phone and address, and password change
 - Live order status: Order Received, In Kitchen, Sent to Delivery
 
 **Admin**
 - Separate login at `/admin/login`; registration can never create an admin
+- Overview of today's orders, sales and low stock
 - Order board with status updates that reach the customer immediately
 - Stock for every base, sauce, cheese and vegetable, reduced by each paid order
-- Manual stock and alert-level changes
+- Manual stock and alert-level changes, with search and a low-stock view
+- Profile and password change
 - Scheduled low-stock email, using node-cron
 
 ## Run it
@@ -82,9 +88,13 @@ frontend/src/
   styles/global.css     global styles
   app/
     routes/             route table, paths, role guard
-    features/           auth, menu, builder, checkout, orders, admin
+    features/           auth, menu, builder, cart, checkout, orders, profile, admin
     shared/             API client, shared components, formatting
 ```
+
+## Photos
+
+Photos come from Unsplash. See [PHOTOS.md](../PHOTOS.md).
 
 ## How payment stays honest
 

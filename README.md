@@ -11,4 +11,6 @@ Projects for the Oasis Infobyte internship.
 | Java, Task 1 | [Online Reservation System](Java-Task1-OnlineReservationSystem/) | Swing, JDBC, SQLite |
 | Java, Task 5 | [Digital Library](Java-Task5-DigitalLibrary/) | Spring Boot, SQLite, HTML/CSS/JS |
 
+Background and food photos are credited in [PHOTOS.md](PHOTOS.md).
+
 Each project folder has its own README with features, screenshots and steps to run it.

@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import com.oibsip.todo.R;
 import com.oibsip.todo.backend.auth.Session;
@@ -14,7 +15,9 @@ import com.oibsip.todo.backend.auth.User;
 import com.oibsip.todo.backend.tasks.Task;
 import com.oibsip.todo.backend.tasks.TaskRepository;
 import com.oibsip.todo.frontend.auth.LoginActivity;
+import com.oibsip.todo.frontend.profile.ProfileActivity;
 import com.oibsip.todo.frontend.shared.Forms;
+import java.util.List;
 
 public class TaskListActivity extends Activity implements TaskAdapter.Listener {
     private TaskRepository tasks;
@@ -32,16 +35,20 @@ public class TaskListActivity extends Activity implements TaskAdapter.Listener {
         tasks = new TaskRepository(this, user.id);
         adapter = new TaskAdapter(this, this);
 
-        ((TextView) findViewById(R.id.title)).setText(getString(R.string.tasks_title, user.name));
         ListView list = findViewById(R.id.tasks);
         list.setAdapter(adapter);
         list.setEmptyView(findViewById(R.id.empty));
         findViewById(R.id.add_task).setOnClickListener(view -> showAddDialog());
-        findViewById(R.id.log_out).setOnClickListener(view -> {
-            new Session(this).end();
-            openLogin();
-        });
+        findViewById(R.id.profile).setOnClickListener(view -> startActivity(new Intent(this, ProfileActivity.class)));
         refresh();
+    }
+
+    /** Shows a new name straight after it is changed on the profile screen. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        User user = new Session(this).user();
+        if (user != null) ((TextView) findViewById(R.id.title)).setText(getString(R.string.tasks_title, user.name));
     }
 
     @Override
@@ -82,8 +89,20 @@ public class TaskListActivity extends Activity implements TaskAdapter.Listener {
     }
 
     private void refresh() {
+        List<Task> all = tasks.findAll();
         adapter.clear();
-        adapter.addAll(tasks.findAll());
+        adapter.addAll(all);
+
+        int done = 0;
+        for (Task task : all) if (task.done) done++;
+        int visibility = all.isEmpty() ? View.GONE : View.VISIBLE;
+        TextView text = findViewById(R.id.progress_text);
+        text.setText(getString(R.string.progress, done, all.size()));
+        text.setVisibility(visibility);
+        ProgressBar bar = findViewById(R.id.progress);
+        bar.setMax(Math.max(1, all.size()));
+        bar.setProgress(done);
+        bar.setVisibility(visibility);
     }
 
     private void openLogin() {
