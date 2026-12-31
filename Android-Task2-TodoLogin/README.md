@@ -40,3 +40,7 @@ app/src/main/
     frontend/   login, sign-up, task list and profile screens
   res/          layouts, colours, styles, text
 ```
+
+## Internship
+
+Oasis Infobyte (AICTE OIB-SIP): Android Development, Task 2.
