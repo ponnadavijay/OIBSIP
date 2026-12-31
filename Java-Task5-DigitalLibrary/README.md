@@ -70,3 +70,7 @@ frontend/src/
     features/           auth, catalogue, loans, contact, profile, admin
     shared/             requests, session, forms, tables, book covers
 ```
+
+## Internship
+
+Oasis Infobyte (AICTE OIB-SIP): Java Development, Task 5.
