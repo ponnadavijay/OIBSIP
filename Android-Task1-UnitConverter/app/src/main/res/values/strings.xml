@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unit Converter</string>
+    <string name="title">Convert a measurement</string>
+    <string name="category">Measurement</string>
+    <string name="value">Value</string>
+    <string name="from">From</string>
+    <string name="to">To</string>
+    <string name="convert">Convert</string>
+    <string name="result_hint">Your result appears here</string>
+    <string name="error_empty">Enter a value to convert</string>
+    <string name="error_number">Enter a valid number</string>
+    <string name="error_negative">This measurement cannot be negative</string>
+    <string name="error_absolute_zero">That is below absolute zero</string>
+    <string name="result">%1$s %2$s = %3$s %4$s</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">My Tasks</string>
+    <string name="login_title">Log in to your tasks</string>
+    <string name="sign_up_title">Create your account</string>
+    <string name="name">Name</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="password_new">Password (8 or more characters, with a number)</string>
+    <string name="log_in">Log in</string>
+    <string name="register">Register</string>
+    <string name="go_sign_up">Create an account</string>
+    <string name="go_login">I already have an account</string>
+    <string name="log_out">Log out</string>
+    <string name="tasks_title">%1$s\u2019s tasks</string>
+    <string name="add_task">Add task</string>
+    <string name="task_name">Task name</string>
+    <string name="task_notes">Notes (optional)</string>
+    <string name="cancel">Cancel</string>
+    <string name="empty">Nothing to do yet.\nTap Add task to write your first one.</string>
+    <string name="delete">Delete</string>
+    <string name="delete_task">Delete %1$s</string>
+    <string name="delete_question">Delete \u201c%1$s\u201d for good?</string>
+    <string name="error_name">Enter your name</string>
+    <string name="error_email">Enter a valid email</string>
+    <string name="error_password">Use at least 8 characters with a number</string>
+    <string name="error_password_empty">Enter your password</string>
+    <string name="error_login">Email or password is incorrect</string>
+    <string name="error_exists">An account with this email already exists</string>
+    <string name="error_task_name">Enter a task name</string>
+</resources>

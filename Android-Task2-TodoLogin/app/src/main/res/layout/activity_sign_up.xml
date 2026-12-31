@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="28dp">
+
+        <TextView
+            style="@style/Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sign_up_title" />
+
+        <TextView
+            style="@style/Label"
+            android:labelFor="@+id/name"
+            android:text="@string/name" />
+
+        <EditText
+            android:id="@id/name"
+            style="@style/Input"
+            android:autofillHints="name"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="60" />
+
+        <TextView
+            style="@style/Label"
+            android:labelFor="@+id/email"
+            android:text="@string/email" />
+
+        <EditText
+            android:id="@id/email"
+            style="@style/Input"
+            android:autofillHints="emailAddress"
+            android:inputType="textEmailAddress"
+            android:maxLength="120" />
+
+        <TextView
+            style="@style/Label"
+            android:labelFor="@+id/password"
+            android:text="@string/password_new" />
+
+        <EditText
+            android:id="@id/password"
+            style="@style/Input"
+            android:autofillHints="password"
+            android:imeOptions="actionDone"
+            android:inputType="textPassword"
+            android:maxLength="100" />
+
+        <Button
+            android:id="@+id/register"
+            style="@style/PrimaryButton"
+            android:text="@string/register" />
+
+        <Button
+            android:id="@+id/go_login"
+            style="@style/TextButton"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:text="@string/go_login" />
+    </LinearLayout>
+</ScrollView>

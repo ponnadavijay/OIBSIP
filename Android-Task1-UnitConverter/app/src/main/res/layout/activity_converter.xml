@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            style="@style/Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/title" />
+
+        <TextView
+            style="@style/Label"
+            android:labelFor="@+id/category"
+            android:text="@string/category" />
+
+        <Spinner
+            android:id="@id/category"
+            style="@style/Dropdown" />
+
+        <TextView
+            style="@style/Label"
+            android:labelFor="@+id/value"
+            android:text="@string/value" />
+
+        <EditText
+            android:id="@id/value"
+            style="@style/Input"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal|numberSigned"
+            android:maxLength="20" />
+
+        <TextView
+            style="@style/Label"
+            android:labelFor="@+id/from"
+            android:text="@string/from" />
+
+        <Spinner
+            android:id="@id/from"
+            style="@style/Dropdown" />
+
+        <TextView
+            style="@style/Label"
+            android:labelFor="@+id/to"
+            android:text="@string/to" />
+
+        <Spinner
+            android:id="@id/to"
+            style="@style/Dropdown" />
+
+        <Button
+            android:id="@+id/convert"
+            style="@style/PrimaryButton"
+            android:text="@string/convert" />
+
+        <TextView
+            android:id="@+id/result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/result"
+            android:gravity="center"
+            android:minHeight="96dp"
+            android:padding="16dp"
+            android:text="@string/result_hint"
+            android:textColor="@color/ink"
+            android:textIsSelectable="true"
+            android:textSize="22sp" />
+    </LinearLayout>
+</ScrollView>

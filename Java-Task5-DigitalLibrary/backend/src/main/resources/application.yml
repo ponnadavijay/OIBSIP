@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 2h
+      cookie:
+        http-only: true
+        same-site: lax
+        # Set COOKIE_SECURE=true when the site runs on HTTPS
+        secure: ${COOKIE_SECURE:false}
+
+spring:
+  datasource:
+    url: jdbc:sqlite:${LIBRARY_DB:library.db}?foreign_keys=on
+    # SQLite allows one writer. A single connection makes transactions run one
+    # after another, so two people cannot borrow the same last copy.
+    hikari:
+      maximum-pool-size: 1
+  sql:
+    init:
+      mode: always
+  web:
+    resources:
+      static-locations: file:${LIBRARY_FRONTEND:../frontend/}
+      cache:
+        cachecontrol:
+          no-cache: true
+
+library:
+  loan-days: 14
+  max-loans: 3
+  fine-per-day: 5
+  admin-email: ${LIBRARY_ADMIN_EMAIL:admin@library.local}
+  # Leave empty to have one generated and printed on the first start
+  admin-password: ${LIBRARY_ADMIN_PASSWORD:}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_background">#22252E</color>
+    <color name="page">#181A21</color>
+    <color name="key">#2B2F3A</color>
+    <color name="key_operator">#3D4660</color>
+    <color name="key_equals">#B8F34A</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text_muted">#B4BACB</color>
+    <color name="text_on_equals">#1B2408</color>
+</resources>
