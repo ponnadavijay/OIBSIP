@@ -47,3 +47,7 @@ src/main/
     frontend/    pages, shared form parts, theme
   resources/     schema.sql and the background photo (see ../PHOTOS.md)
 ```
+
+## Internship
+
+Oasis Infobyte (AICTE OIB-SIP): Java Development, Task 1.
