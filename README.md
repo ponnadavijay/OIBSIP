@@ -14,3 +14,5 @@ Projects for the Oasis Infobyte internship.
 Background and food photos are credited in [PHOTOS.md](PHOTOS.md).
 
 Each project folder has its own README with features, screenshots and steps to run it.
+
+Built during the Oasis Infobyte internship (AICTE OIB-SIP).
