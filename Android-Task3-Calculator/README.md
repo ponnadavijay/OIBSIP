@@ -37,3 +37,7 @@ app/src/main/
     model/                    input handling and evaluation
   res/                        layouts, colours, styles, text
 ```
+
+## Internship
+
+Oasis Infobyte (AICTE OIB-SIP): Android Development, Task 3.
